@@ -2,7 +2,7 @@ name: Stripe local integration checks
 on:
   pull_request:
   push:
-    branches: [stripe/test-payments-setup]
+    branches: [stripe/test-payments-setup, stripe/issue-4-first-sale]
 permissions:
   contents: read
 jobs:

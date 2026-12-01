@@ -1,0 +1,12 @@
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('../', import.meta.url));
+if (!process.argv[2]) throw Error('Pass the authorized IQ Boost Web index.html path');
+const source = readFileSync(resolve(process.argv[2]));
+if (!source.includes('IQ BOOST 30') || !source.includes('const FREE_LIMIT=5')) throw Error('Unsupported source version; review inventory first');
+mkdirSync(resolve(root, '.local'), { recursive: true });
+writeFileSync(resolve(root, '.local/iq-boost-web.html'), source);
+writeFileSync(resolve(root, '.local/iq-boost-manifest.json'), JSON.stringify({ sha256: createHash('sha256').update(source).digest('hex'), source: 'IQ Boost Web Prototype 05', features: '10 fixed questions; 5 answers/day; 22 tarot; local progress', stagedAt: new Date().toISOString() }, null, 2));
+console.log('Private artifact staged locally. Source unchanged. Restart server to load.');
