@@ -1,0 +1,1 @@
+{"name":"tsukii-portfolio-payments-test","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"start":"node payments/server.mjs","dev:stripe":"node payments/dev.mjs","test":"node --test payments/*.test.mjs"},"dependencies":{"stripe":"23.2.0"}}
