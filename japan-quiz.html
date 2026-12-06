@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10-Second Japan Quiz</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff7e9; color: #252820; font: 1.05rem/1.6 system-ui, sans-serif; }
+main { max-width: 40rem; margin: auto; padding: 1.5rem 1rem 2rem; }
+h1, h2 { line-height: 1.22; }
+h1 { font-size: clamp(2rem, 7vw, 3rem); }
+section { background: #fffdfa; border: 1px solid #d9c9af; border-radius: 1rem; padding: 1.1rem; }
+button { width: 100%; min-height: 48px; margin-top: .55rem; border-radius: .6rem; border: 1px solid #305548; background: #305548; color: white; font: inherit; cursor: pointer; }
+.choice { background: white; color: #24493b; }
+button:focus-visible, a:focus-visible { outline: 3px solid #825312; outline-offset: 3px; }
+a { color: #24493b; }
+#feedback { min-height: 2.5rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>10-Second Japan Quiz</h1>
+<p>Seven quick questions about Japan. Get the answer after each question.</p>
+<section id="play" aria-labelledby="question">
+<p id="progress"></p>
+<h2 id="question" tabindex="-1"></h2>
+<p id="prompt-ja" lang="ja"></p>
+<div id="choices"></div>
+<p id="feedback" role="status"></p>
+<button type="button" id="next" hidden>Next question</button>
+</section>
+<section id="finish" aria-labelledby="result" hidden>
+<h2 id="result" tabindex="-1"></h2>
+<button type="button" id="restart">Play again</button>
+</section>
+<p>Want another challenge? <a href="haru-memory.html">Try the Haru &amp; Busuneko memory quizzes in Japanese</a>.</p>
+</main>
+<script>
+const questions = [
+  { prompt: 'What food is 山葵?', ja: '「山葵」はどんな食べ物？', options: ['Wasabi', 'Ginger', 'Mustard'], answer: 0, name: 'わさび' },
+  { prompt: 'Which is the northernmost of Japan’s four main islands?', ja: '日本の主な４つの島のうち、一番北にあるのは？', options: ['Hokkaido', 'Shikoku', 'Kyushu'], answer: 0, name: '北海道' },
+  { prompt: 'What is the gate at the entrance to a Shinto shrine called?', ja: '神社の入り口に立つ門を何と呼ぶ？', options: ['Torii', 'Tatami', 'Daruma'], answer: 0, name: '鳥居' },
+  { prompt: 'In Japanese myth, who hid inside the heavenly cave?', ja: '日本神話で天岩戸に隠れたのは誰？', options: ['Susanoo', 'Amaterasu', 'Tsukuyomi'], answer: 1, name: '天照大神' },
+  { prompt: 'Which Japanese food is a rice ball?', ja: 'ご飯を握って作る食べ物は？', options: ['Tempura', 'Ramen', 'Onigiri'], answer: 2, name: 'おにぎり' },
+  { prompt: 'Which mythical bird guided Emperor Jimmu?', ja: '日本神話で神武天皇を導いた鳥は？', options: ['Phoenix', 'Yatagarasu', 'Tengu'], answer: 1, name: '八咫烏' },
+  { prompt: 'What is Japan’s high-speed rail network called?', ja: '日本の高速鉄道網は何と呼ばれる？', options: ['Shinkansen', 'Shamisen', 'Shichimi'], answer: 0, name: '新幹線' },
+];
+
+const byId = (id) => document.getElementById(id);
+let index = 0;
+let score = 0;
+
+function showQuestion() {
+  const question = questions[index];
+  byId('progress').textContent = 'Question ' + (index + 1) + ' of ' + questions.length;
+  byId('question').textContent = question.prompt;
+  byId('prompt-ja').textContent = question.ja;
+  byId('feedback').replaceChildren();
+  byId('next').hidden = true;
+  byId('next').textContent = index + 1 === questions.length ? 'See my score' : 'Next question';
+
+  const choices = question.options.map((option, optionIndex) => {
+    const button = document.createElement('button');
+    button.className = 'choice';
+    button.type = 'button';
+    button.textContent = option;
+    button.addEventListener('click', () => {
+      const correct = optionIndex === question.answer;
+      if (correct) score += 1;
+      for (const choice of choices) choice.disabled = true;
+      const japanese = document.createElement('span');
+      japanese.lang = 'ja';
+      japanese.textContent = question.name;
+      byId('feedback').append(
+        (correct ? 'Correct! ' : 'Answer: ') + question.options[question.answer] + ' / ',
+        japanese
+      );
+      byId('next').hidden = false;
+      byId('next').focus();
+    });
+    return button;
+  });
+  byId('choices').replaceChildren(...choices);
+}
+
+byId('next').addEventListener('click', () => {
+  index += 1;
+  if (index < questions.length) {
+    showQuestion();
+    byId('question').focus();
+    return;
+  }
+  byId('play').hidden = true;
+  byId('finish').hidden = false;
+  byId('result').textContent = score + ' / ' + questions.length + ' correct';
+  byId('result').focus();
+});
+
+byId('restart').addEventListener('click', () => {
+  index = 0;
+  score = 0;
+  byId('finish').hidden = true;
+  byId('play').hidden = false;
+  showQuestion();
+  byId('question').focus();
+});
+showQuestion();
+</script>
+</body>
+</html>
