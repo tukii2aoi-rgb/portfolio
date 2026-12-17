@@ -1,0 +1,59 @@
+<!doctype html><html lang="ja"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'"><meta name=referrer content=no-referrer>
+<title>ことばの実験室 | Tsukii Planet</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f4ec;color:#173c36;margin:auto;padding:24px 5vw;max-width:1120px;font:16px/1.75 system-ui;overflow-wrap:anywhere}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #aec0b6;padding-bottom:16px}header b{letter-spacing:.14em;font-size:14px}header b:before{content:"◒";color:#cd512c;font-size:25px;vertical-align:middle;margin-right:10px}h1{font:700 clamp(29px,5vw,52px)/1.35 Georgia,serif;margin:30px 0 8px}p{margin:6px 0 18px}button,a{font:inherit;color:inherit;cursor:pointer}button{background:white;border:1px solid #b1c4b7;border-radius:12px;padding:8px 16px}button:hover,button:focus-visible{outline:3px solid #e19b56}nav{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:28px 0 14px}nav button{text-align:left;font-weight:700;padding:16px 12px}nav span{display:block;font:14px monospace;margin-bottom:12px}button[aria-pressed=true],.primary{background:#16594b;color:white;border-color:#16594b}section{background:#fff;border-radius:18px;padding:clamp(16px,3vw,32px);border:1px solid #d6dbcf}h2{font-size:22px;margin:0 0 8px}textarea{display:block;font:inherit;width:100%;border:1px solid #a0b9af;background:#fbfcfa;border-radius:9px;padding:12px;resize:vertical;color:inherit;margin:4px 0 16px}label{font-weight:600}textarea{font-weight:400}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}pre{white-space:pre-wrap;background:#fff3d6;padding:16px;border-radius:10px;font:inherit}pre:empty{display:none}small,summary{font-size:14px;color:#49675d}footer{margin-top:20px;border:none}summary{cursor:pointer}#actions button{margin:4px}#actions{margin-left:-4px}
+@media(max-width:730px){nav{grid-template-columns:repeat(2,1fr)}nav button{padding:9px}nav span{display:inline;margin-right:6px}nav button:last-child{grid-column:span 2}.pair{display:block}}
+</style>
+<header><b>TSUKII PLANET</b><button id="lang">English</button></header>
+<h1 id="hero"></h1><p id="sub"></p><nav></nav><section><h2></h2><p id="hint"></p><div id="fields"></div><div id="actions"></div><pre role="status"></pre><div id="after"></div></section>
+<footer><small id="privacy"></small><a href="https://note.com/tukii3aoi/message" target="_blank" rel=noopener id="interest"></a></footer><p id="contact"></p><details><summary id="meter"></summary><pre id="counts"></pre></details>
+<script>
+const $=s=>document.querySelector(s),t=(j,e)=>en?e:j
+let en=new URLSearchParams(location.search).get('lang')==='en',i=Math.max(0,['diff','read','quiz','cast','handoff'].indexOf(location.hash.slice(1))),drafts={},q=0,score=0
+const ids=['diff','read','quiz','cast','handoff']
+const vocab={日向:'ひなた / ひゅうが',鹿島:'かしま / かじま',加島:'かしま / かじま',鹿嶋:'かしま',寒気:'かんき / さむけ',上手:'かみて / じょうず / うわて',下手:'しもて / へた / したて',人気:'にんき / ひとけ',市場:'いちば / しじょう',最中:'もなか / さいちゅう',辛い:'からい / つらい',明日:'あす / あした / みょうにち',一日:'ついたち / いちにち','1日':'ついたち / いちにち',生で:'なまで / せいで',行った:'いった / おこなった'}
+function info(){return [
+[t('条件比較','Compare'),t('見積もりから消えた条件は？','What disappeared from the quote?'),t('1行に1条件。前後の空白と並び順を無視します。書き換えた行は旧・新に分けて表示します。','One term per line. Ignores order and outer spaces. Edits appear on both lists.'),[t('旧版','Before'),t('新版','After')],[t('料金 980円\n納期 7日\n修正無料','Price $10\nDelivery 7 days\nFree edits'),t('料金 980円\n納期 14日','Price $10\nDelivery 14 days')]],
+[t('読み合わせ','Read aloud'),t('稽古の前に、どこを聞く？','Which readings need a check?'),t('日本語の登録語を拾います。候補は一例です。追加欄は1行に「語：読み」。','Matches a limited Japanese word list. Add one word:reading per line.'),[t('台本','Japanese script'),t('追加辞書（任意）','Extra words (optional)')],['１月１日日曜日日向の日向の１日署長\n寒気による寒気\n鹿島の鹿島','署長：しょちょう']],
+[t('読みクイズ','Quiz'),t('同じ漢字、どう読む？','One spelling, two readings'),t('【 】の読みを選んでください。全5問。','Choose a reading for 【 】. Five questions.'),[],[]],
+[t('人物照合','Cast'),t('登場人物にない名前が話していませんか？','Who speaks but is missing from the cast?'),t('「名前：台詞」形式の行を名簿と照合します。別名も別人として扱います。','Checks Name: dialogue lines against the cast. Aliases count separately.'),[t('名簿（1行1人）','Cast, one per line'),t('台本','Script')],[t('美咲\n翔','Mia\nSam'),t('美咲：もう着いた？\n\n翔太：あと5分。','Mia: Are you here?\n\nSamuel: Five more minutes.')]],
+[t('AI引き継ぎ','AI handoff'),t('次のAIに、決まったことを渡す','Brief your next AI'),t('各欄をひとつのメモにまとめます。共有前に個人情報を確認してください。','Combine your notes. Review private details before sharing.'),[t('目的','Goal'),t('決定済み','Decisions'),t('未解決','Open questions'),t('次の依頼','Next task')],en?['Rehearsal','Keep original text','How to read 日向','List questions']:['朗読の準備','原文を残す','日向の読み','演出家への質問をまとめる']]]
+}
+let c={};try{c=JSON.parse(localStorage.getItem('tp-lab1'))||{}}catch{}
+function count(k){let a=c[i]??=[0,0,0];a[k]++;try{localStorage.setItem('tp-lab1',JSON.stringify(c))}catch{}$('#counts').textContent=info().map(([n],j)=>n+'    '+(c[j]||[0,0,0]).join(' / ')).join('\n')}
+function btn(parent,s,fn,cls=''){let b=document.createElement('button');b.textContent=s;b.onclick=fn;b.className=cls;$(parent).append(b);return b}
+const out=$('pre'),values=()=>[...document.querySelectorAll('textarea')].map(x=>x.value)
+function clear(){out.textContent='';$('#after').replaceChildren()}
+function render(){
+document.documentElement.lang=en?'en':'ja';$('#lang').textContent=en?'日本語':'English';$('#hero').textContent=t('ことばの実験室','The Word Lab');$('#sub').textContent=t('書く、読む、伝える。5つの無料ツールを例文から試せます。','Five free tools for writers and readers. Start with a sample.')
+$('nav').replaceChildren();info().forEach(([name],j)=>{let b=btn('nav',name,()=>{if(i!==j){i=j;location.hash=ids[i];render()}});let s=document.createElement('span');s.textContent='0'+(j+1);b.prepend(s);b.setAttribute('aria-pressed',i===j)})
+let [name,title,hint,labels,examples]=info()[i];$('h2').textContent=title;$('#hint').textContent=hint
+let f=$('#fields');f.replaceChildren();f.className=i===0?'pair':'';$('#actions').replaceChildren();clear()
+labels.forEach((l,j)=>{let a=document.createElement('label'),b=document.createElement('textarea');a.textContent=l;b.rows=i===4||i===1&&j===1||i===3&&j===0?2:6;b.placeholder=examples[j];b.value=drafts[i]?.[j]||'';b.oninput=()=>{drafts[i]=values();clear()};a.append(b);f.append(a)})
+if(i===2){q=score=0;quiz()}else{
+btn('#actions',t('実行する','Run'),run,'primary')
+btn('#actions',t('例文で試す','Try sample'),()=>{if(values().some(Boolean)&&!confirm(t('入力を例文に置き換えますか？','Replace your input?')))return;drafts[i]=examples;render();run()})
+btn('#actions',t('クリア','Clear'),()=>{delete drafts[i];render()})}
+$('#privacy').textContent=t('本文は送信・自動保存しません。再読み込みで消えます。','No text uploads or autosave. Reload clears text.')
+$('#interest').textContent=t('有料版を希望する ↗','Interested in a paid version ↗')
+$('#contact').textContent=t('noteの窓口で「0'+(i+1)+' '+name+' 希望」と用途をお知らせください。購入手続きはありません。','Send “0'+(i+1)+' '+name+'” and your use case via note. No purchase required.')
+$('#meter').textContent=t('この端末の操作回数のみ（表示 / 実行・例文 / 希望リンク）','Local counts only (views / runs incl. samples / interest clicks)')
+count(0)}
+function diff(a,b){let m=new Map();b.split('\n').forEach(x=>m.set(x.trim(),(m.get(x.trim())||0)+1));return a.split('\n').map((x,k)=>{x=x.trim();if(!x)return '';if(m.get(x)){m.set(x,m.get(x)-1);return ''}return (k+1)+' │ '+x}).filter(Boolean).join('\n')||'—'}
+function calc(k,[a,b,...rest]){
+if(k===0)return t('旧版のみ','Before only')+'\n'+diff(a,b)+'\n\n'+t('新版のみ','After only')+'\n'+diff(b,a)
+if(k===4)return t('引き継ぎメモ','Handoff')+'\n'+[a,b,...rest].map((v,j)=>'【'+info()[4][3][j]+'】\n'+(v.trim()||'—')).join('\n')
+let res=[]
+if(k===3){let names=new Set(a.split('\n').map(x=>x.trim()));b.split('\n').forEach((x,n)=>{let m=x.match(/^\s*([^:：]+)[:：]/);if(m&&!names.has(m[1].trim()))res.push((n+1)+' │ '+m[1].trim())});return res.join('\n')||t('名簿外の話者は検出されませんでした。','No unlisted speakers detected.')}
+let d=new Map(Object.entries(vocab));b.split('\n').forEach(x=>{let [w,r]=x.split(/[:：]/);if(w.trim())d.set(w.trim(),r||'?')})
+a.split('\n').forEach((x,n)=>{x=x.replace(/[０-９]/g,z=>String.fromCharCode(z.charCodeAt(0)-65248));for(let [w,r] of d){let p=-1,num=0;while((p=x.indexOf(w,p+1))>=0){if(w==='1日'&&p&&/\d/.test(x[p-1]))continue;num++}if(num)res.push((n+1)+' │ '+w+' × '+num+'   '+r+'\n'+(w==='寒気'?t('空気と体感をどう読み分けますか？','Cold air or chills?'):num>1?t('すべて同じ読みですか？','Same reading each time?'):t('ここではどう読みますか？','How is this read here?')))}})
+return res.join('\n\n')||t('辞書に一致する語はありません。','No dictionary matches.')}
+function run(){clear();let v=values();if(i===3&&v.some(x=>!x.trim())||!v.some(x=>x.trim())||i===1&&!v[0].trim()){out.textContent=t('本文を入力してください。','Enter text first.');return}count(1);out.textContent=calc(i,v);btn('#after',t('結果を保存 .txt','Save .txt'),()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',out.textContent],{type:'text/plain'}));a.download=ids[i]+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)})}
+function quiz(){
+const data=[['【寒気】が南下する','かんき','さむけ','Cold air moves south.'],['舞台の【上手】から登場','じょうず','かみて','Enter from stage left.'],['【人気】のない夜道','ひとけ','にんき','A deserted road at night.'],['【１日】署長','ついたち','いちにち','Police chief for a day.'],['元日の朝は１月【１日】','ついたち','いちにち','January first.']]
+clear();$('#actions').replaceChildren()
+if(q===5){$('#fields').textContent='';out.textContent=score+' / 5';btn('#actions',t('もう一度','Retry'),()=>{q=score=0;quiz()});return}
+let row=data[q];$('#fields').textContent=(q+1)+' / 5　'+row[0]+(en?'　'+row[3]:'')
+for(let j=0;j<2;j++)btn('#actions',row[j+1],()=>{if(!q)count(1);let ok=j===q%2;if(ok)score++;out.textContent=(ok?'✓ ':'→ ')+row[1+q%2]+'　'+row[3];q++;$('#actions').replaceChildren();btn('#after',t('次へ','Next'),quiz,'primary')})}
+$('#interest').onclick=()=>count(2);$('#lang').onclick=()=>{en=!en;render()};window.onhashchange=()=>{let j=Math.max(0,ids.indexOf(location.hash.slice(1)));if(j!==i){i=j;render()}};render()
+</script></html>
