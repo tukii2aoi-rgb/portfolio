@@ -1,0 +1,2 @@
+#!/bin/sh
+node payments/check-secrets.mjs
